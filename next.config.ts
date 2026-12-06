@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
+// Корень проекта задан явно: на сервере проект лежит внутри домашней папки,
+// где есть чужие package-lock.json и node_modules (Foundry), и Next иначе
+// принимает за корень её.
+const ROOT = process.cwd();
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingRoot: ROOT,
+  turbopack: { root: ROOT },
   reactStrictMode: false,
   images: {
     formats: ["image/avif", "image/webp"],
