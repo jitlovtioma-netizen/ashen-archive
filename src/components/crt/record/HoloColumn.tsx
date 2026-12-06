@@ -16,7 +16,7 @@ interface HoloColumnProps {
 /** Правая колонка окна досье: голограмма-портрет (или сигил) и техданные. */
 export function HoloColumn({ record, imageUrl, isSealed, isCorrupted, missingLabel }: HoloColumnProps) {
   return (
-    <div className="md:w-[45%] p-4 sm:p-6 flex flex-col bg-[var(--bg-deep)] min-h-[300px] relative">
+    <div className="dossier-page dossier-page-right md:w-[45%] p-4 sm:p-6 flex flex-col bg-[var(--bg-deep)] min-h-[300px] relative">
       <div className="text-[10px] text-dim tracking-widest mb-3 absolute top-3 left-4 z-30">{"// ПРОЕКЦИЯ //"}</div>
       <div className="flex-1 flex items-center justify-center w-full min-h-[280px] holo-reveal">
         {record.imageUrl && !isSealed ? (
@@ -41,7 +41,10 @@ export function HoloColumn({ record, imageUrl, isSealed, isCorrupted, missingLab
           </div>
         )}
       </div>
-      <div className="mt-4 w-full panel-inset p-2 text-[9px] text-dim tracking-wider">
+      <div className="tale-only dossier-caption">
+        {record.sigil} {record.name}
+      </div>
+      <div className="crt-only mt-4 w-full panel-inset p-2 text-[9px] text-dim tracking-wider">
         <div className="flex justify-between"><span>SIGIL</span><span className="glow-green">{record.sigil}</span></div>
         <div className="flex justify-between"><span>MAP_X</span><span>{record.mapX}</span></div>
         <div className="flex justify-between"><span>MAP_Y</span><span>{record.mapY}</span></div>

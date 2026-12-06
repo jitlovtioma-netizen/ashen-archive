@@ -31,13 +31,13 @@ export function FriendshipBar({ value }: { value: number | null | undefined }) {
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       {value >= 10 && <span className="text-[10px] leading-none">❤️</span>}
-      <div className="h-1 w-12 overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.4)" }}>
+      <div className="friend-track h-1 w-12 overflow-hidden rounded-full">
         <div
           className="h-full transition-all duration-500 rounded-full"
           style={{ width: `${Math.min(100, value * 10)}%`, background: color, boxShadow: `0 0 4px ${color}` }}
         />
       </div>
-      <span className="text-[8px] font-mono" style={{ color }}>
+      <span className="friend-value text-[8px] font-mono" style={{ color }}>
         {value}
       </span>
     </div>
@@ -62,16 +62,13 @@ export function FriendshipMeter({ value }: { value: number | null | undefined })
     <div className="mb-4">
       <div className="flex items-center gap-3">
         {value >= 10 && <span className="text-2xl">❤️</span>}
-        <div
-          className="flex-1 h-3 overflow-hidden rounded-full"
-          style={{ background: "rgba(0,0,0,0.4)", border: "1px solid var(--line)" }}
-        >
+        <div className="friend-track flex-1 h-3 overflow-hidden rounded-full">
           <div
             className="h-full transition-all duration-500 rounded-full"
             style={{ width: `${(value / 10) * 100}%`, background: color, boxShadow: `0 0 8px ${color}` }}
           />
         </div>
-        <span className="text-sm font-mono tracking-wider shrink-0" style={{ color }}>
+        <span className="friend-value text-sm font-mono tracking-wider shrink-0" style={{ color }}>
           {value}/10
         </span>
       </div>

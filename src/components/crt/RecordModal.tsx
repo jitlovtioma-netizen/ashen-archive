@@ -587,7 +587,7 @@ export function RecordModal({ record, onClose }: RecordModalProps) {
       {/* ОТРАЖЕНИЕ — слова по всему экрану (только для Кали) */}
       {isCursed && <ReflectionOverlay />}
       <div
-        className={`panel clip-hud brackets w-full max-w-7xl max-h-[95vh] flex flex-col overflow-hidden ${modalAnimClass} ${isReflection ? "reflection-panel" : ""} ${isEntity ? "entity-modal" : ""} ${isCursed ? "cursed-modal" : ""} ${dossierTheme ? "themed-modal" : ""} ${isIrisRecord && irisStage >= 2 ? "iris-consumed" : ""} ${isIrisRecord && irisStage >= 5 ? "iris-devoured" : ""}`}
+        className={`dossier-book panel clip-hud brackets w-full max-w-7xl max-h-[95vh] flex flex-col overflow-hidden ${modalAnimClass} ${isReflection ? "reflection-panel" : ""} ${isEntity ? "entity-modal" : ""} ${isCursed ? "cursed-modal" : ""} ${dossierTheme ? "themed-modal" : ""} ${isIrisRecord && irisStage >= 2 ? "iris-consumed" : ""} ${isIrisRecord && irisStage >= 5 ? "iris-devoured" : ""}`}
         style={
           themedStyle ?? {
             boxShadow:
@@ -597,10 +597,10 @@ export function RecordModal({ record, onClose }: RecordModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* header */}
-        <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--line-bright)] shrink-0 bg-[var(--panel-2)]">
-          <span className="led led-red" />
-          <span className="led led-amber" />
-          <span className="led led-green" />
+        <div className="dossier-head flex items-center gap-2 px-4 py-2 border-b border-[var(--line-bright)] shrink-0 bg-[var(--panel-2)]">
+          <span className="crt-only led led-red" />
+          <span className="crt-only led led-amber" />
+          <span className="crt-only led led-green" />
           <span className="text-[10px] text-dim tracking-widest ml-2 truncate">
             {"// ПРОТОКОЛ_ДОСЬЕ // "}
             <span className="glow-green">{displayRecord.name}</span>
@@ -614,7 +614,7 @@ export function RecordModal({ record, onClose }: RecordModalProps) {
         {/* body: two columns */}
         <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-y-auto crt-scroll">
           {/* LEFT: text */}
-          <div className="md:w-[55%] p-4 sm:p-6 overflow-y-auto crt-scroll border-b md:border-b-0 md:border-r border-[var(--line)]">
+          <div className="dossier-page dossier-page-left md:w-[55%] p-4 sm:p-6 overflow-y-auto crt-scroll border-b md:border-b-0 md:border-r border-[var(--line)]">
             <div className="mb-4">
               <h2
                 className={`font-medieval text-2xl sm:text-3xl leading-tight mb-1 ${

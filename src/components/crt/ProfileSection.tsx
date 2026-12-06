@@ -53,6 +53,9 @@ export function ProfileSection({ system }: { system: GameSystem }) {
   // ── сортировка стражей: сеть / прогресс / стаж ──
   const [sortMode, setSortMode] = useState<SortMode>("ONLINE");
 
+  // ── какие достижения показать ──
+  const [achFilter, setAchFilter] = useState<"ALL" | "OPEN" | "LOCKED">("ALL");
+
   // ── тикер, чтобы относительные времена («был в сети N мин») обновлялись ──
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -265,8 +268,24 @@ export function ProfileSection({ system }: { system: GameSystem }) {
   const gazeColor =
     gaze >= 90 ? "var(--red)" : gaze >= 60 ? "var(--amber)" : "var(--green)";
 
+  // общий путь стража: доля собранного в этом мире (осколки, достижения, ирис)
+  const shardsReq = secretsShardsRequired(system);
+  const pathParts = [
+    Math.min(shards.length, shardsReq) / shardsReq,
+    achList.length ? achievements.filter((c) => achList.some((a) => a.code === c)).length / achList.length : 0,
+    ...(irisTotal ? [Math.min(irisReadIds.length, irisTotal) / irisTotal] : []),
+  ];
+  const pathPct = Math.round((pathParts.reduce((s, x) => s + x, 0) / pathParts.length) * 100);
+  const achOpened = achList.filter((a) => achievements.includes(a.code)).length;
+  // открытые — первыми
+  const achShown = achList
+    .filter((a) =>
+      achFilter === "ALL" ? true : achFilter === "OPEN" ? achievements.includes(a.code) : !achievements.includes(a.code),
+    )
+    .sort((a, b) => Number(achievements.includes(b.code)) - Number(achievements.includes(a.code)));
+
   return (
-    <section className="flex flex-col gap-3">
+    <section className="profile flex flex-col gap-4">
       {/* ─── шапка раздела ─── */}
       <ChapterIntro code="ЗАПРОС_ПРОФИЛЬ_СТРАЖА" />
       <div className="crt-only panel clip-hud-sm px-3 py-2 flex items-center gap-2 flex-wrap">
@@ -277,328 +296,193 @@ export function ProfileSection({ system }: { system: GameSystem }) {
           ЗАПРОС_ПРОФИЛЬ_СТРАЖА
         </span>
         <span className="flex-1" />
-        {presenceEnabled ? (
+        {presenceEnabled && (
           <span className="chip chip-ok text-[10px]">
             <span className="online-dot inline-block mr-1 align-middle" />
             В СЕТИ: {online.length}
           </span>
-        ) : (
-          <span className="chip text-[10px] text-dim" title="Сервис онлайна не подключён в этой сборке">
-            ◌ ЗЕРКАЛО ТУМАННО
-          </span>
         )}
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="font-medieval text-2xl glow-amber tracking-wider">
-          Профиль стража
-        </h2>
-        <span className="crt-only text-[10px] text-dim">
-          {"// досье, прогресс и братья по архиву //"}
-        </span>
-      </div>
-
-      {/* ─── карточка собственного профиля ─── */}
-      <div className="panel clip-hud brackets p-4 sm:p-5">
-        <div className="flex flex-col md:flex-row gap-5">
-          {/* аватар + идентификация */}
-          <div className="flex items-start gap-4 md:w-[340px] shrink-0">
-            <div
-              className="panel-inset p-3 shrink-0"
-              style={{
-                borderColor: isAdmin ? "var(--amber-dim)" : undefined,
-                boxShadow: isAdmin ? "0 0 24px rgba(var(--amber-rgb),0.18)" : undefined,
-              }}
-            >
-              <Sigil
-                glyph={isAdmin ? "⚡" : "🛡"}
-                size={84}
-                spin={isAdmin}
-                corrupted={false}
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-medieval text-xl leading-tight break-words">
-                {user?.displayName ?? "—"}
-              </div>
-              <div className="text-[11px] text-dim tracking-wider mt-0.5">
-                логин: <span className="glow-green">{user?.login}</span>
-              </div>
-              {mySinceDate && (
-                <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                  <span className="chip text-[9px]" title="Полных суток в архиве">
-                    ⌛ {myDays} дн.
-                  </span>
-                  <span className="text-[10px] text-dim italic">
-                    в архиве с {mySinceDate}
-                  </span>
-                </div>
-              )}
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                <span
-                  className="chip text-[10px]"
-                  style={{
-                    color: SYS_COLOR[system],
-                    borderColor:
-                      system === "DND"
-                        ? "var(--red-dim)"
-                        : "rgba(var(--cyan-rgb),0.4)",
-                  }}
-                >
-                  {SYS_LABEL[system]}
-                </span>
-                {isAdmin ? (
-                  <span className="chip chip-warn text-[10px]">
-                    ⚡ АДМИНИСТРАТОР
-                  </span>
-                ) : (
-                  <span className="chip text-[10px]">🛡 СТРАЖ</span>
-                )}
-                <span className="chip chip-ok text-[10px]">
-                  <span className="online-dot inline-block mr-1 align-middle" />
-                  В СЕТИ
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* статистика прогресса */}
-          <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2 content-start stagger-children">
-            <Stat
-              label="ОСКОЛКИ ПАМЯТИ"
-              value={`${Math.min(shards.length, secretsShardsRequired(system))}/${secretsShardsRequired(system)}`}
-              color="green"
-            />
-            <Stat
-              label="СНЯТЫХ ПЕЧЕЙ"
-              value={`${unlockedIds.length}`}
-              color="green"
-            />
-            <Stat
-              label="РАЗГАДАННЫХ ЗАГАДОК"
-              value={`${solvedRiddles.length}`}
-              color="violet"
-            />
-            <Stat
-              label="ДОСТИЖЕНИЯ"
-              value={`${achievements.length}/${achList.length || "…"}`}
-              color="amber"
-            />
-            <Stat
-              label="РАСКРЫТЫХ СЕКРЕТОВ"
-              value={`${revealedSecrets.length}`}
-              color="violet"
-            />
-            <Stat
-              label="ВЗГЛЯД СОЗИДАТЕЛЯ"
-              value={`${Math.round(gaze)}%`}
-              color="green"
-              valueColor={gazeColor}
-            />
-            {/* v5.5 — коллекция ириса: показываем только когда в мире есть ⟪…⟫.
-                v5.6 — мини-бар: сколько досье ирис уже забрал себе. */}
-            {irisTotal !== null && irisTotal > 0 && (
-              <Stat
-                label="ИРИС ПРОЧИТАН"
-                value={`${Math.min(irisReadIds.length, irisTotal)}/${irisTotal}`}
-                color="violet"
-                bar={{
-                  pct: Math.min(100, Math.round((irisReadIds.length / irisTotal) * 100)),
-                  kind: "iris",
-                }}
-              />
+      {/* ─── кто я ─── */}
+      <div className="profile-hero panel clip-hud brackets">
+        <div className={`profile-portrait ${isAdmin ? "is-admin" : ""}`}>
+          {myCharacter?.imageUrl ? (
+            <img src={optimizedSrc(myCharacter.imageUrl, 160)} alt={myCharacter.name} />
+          ) : (
+            <Sigil glyph={isAdmin ? "⚡" : "🛡"} size={96} spin={isAdmin} corrupted={false} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="profile-kicker">{isAdmin ? "Созидатель архива" : "Страж архива"}</div>
+          <h2 className="profile-name font-medieval">{user?.displayName ?? "—"}</h2>
+          <div className="profile-meta">
+            <span>
+              логин <b>{user?.login}</b>
+            </span>
+            <span style={{ color: SYS_COLOR[system] }}>{SYS_LABEL[system]}</span>
+            {mySinceDate && (
+              <span title={`В архиве с ${mySinceDate}`}>
+                {myDays} дн. в архиве
+              </span>
             )}
-            <Stat label="ДНЕЙ В АРХИВЕ" value={`${myDays}`} color="amber" />
+            <span className="profile-online">
+              <span className="online-dot" /> в сети
+            </span>
+          </div>
+          <div className="profile-path" title="Осколки памяти, достижения и прочитанный ирис этого мира">
+            <div className="profile-path-head">
+              <span>Путь стража</span>
+              <b>{pathPct}%</b>
+            </div>
+            <div className="profile-bar">
+              <span style={{ width: `${pathPct}%` }} />
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* привязанный персонаж */}
-        <div className="mt-4 pt-4 border-t border-[var(--line)]">
-          <div className="text-[10px] text-dim tracking-widest mb-2">
-            {"// ПЕРСОНАЖ_АРХИВА //"}
-          </div>
-          {myCharacter ? (
-            <div className="panel-inset p-3 flex items-center gap-4 flex-wrap">
-              {myCharacter.imageUrl && (
-                <img
-                  src={optimizedSrc(myCharacter.imageUrl, 56)}
-                  alt={myCharacter.name}
-                  loading="lazy"
-                  className="w-14 h-14 object-cover clip-hud-sm"
-                  style={{ filter: "saturate(0.85) contrast(1.05)" }}
-                />
-              )}
-              <div className="min-w-0">
-                <div className="font-medieval text-base glow-amber">
-                  {myCharacter.sigil} {myCharacter.name}
-                </div>
-                <div className="text-[11px] text-dim">
-                  {myCharacter.title} · {myCharacter.race}
-                </div>
-                <div className="text-[10px] mt-0.5" style={{ color: myCharacter.status === "DEAD" ? "var(--red)" : "var(--green)" }}>
-                  {myCharacter.status === "DEAD"
-                    ? "💀 ПАЛ"
-                    : myCharacter.status === "MISSING"
-                      ? "❓ ПРОПАЛ БЕЗ ВЕСТИ"
-                      : "✓ ЖИВ"}
-                </div>
-                <div className="text-[9px] text-dim italic mt-1">
-                  {"// это ваше досье — вы можете вписывать в него свою историю //"}
-                </div>
+      {/* ─── находки ─── */}
+      <div className="profile-stats stagger-children">
+        <Stat label="Осколки памяти" value={`${Math.min(shards.length, shardsReq)}/${shardsReq}`} color="green" />
+        <Stat label="Достижения" value={`${achOpened}/${achList.length || "…"}`} color="amber" />
+        <Stat label="Снятые печати" value={`${unlockedIds.length}`} color="green" />
+        <Stat label="Разгаданные загадки" value={`${solvedRiddles.length}`} color="violet" />
+        <Stat label="Раскрытые секреты" value={`${revealedSecrets.length}`} color="violet" />
+        {irisTotal !== null && irisTotal > 0 && (
+          <Stat
+            label="Ирис прочитан"
+            value={`${Math.min(irisReadIds.length, irisTotal)}/${irisTotal}`}
+            color="violet"
+            bar={{ pct: Math.min(100, Math.round((irisReadIds.length / irisTotal) * 100)), kind: "iris" }}
+          />
+        )}
+        <Stat label="Взгляд Созидателя" value={`${Math.round(gaze)}%`} color="green" valueColor={gazeColor} />
+        {konamiUnlocked && <Stat label="Konami-секрет" value="⟁" color="violet" />}
+      </div>
+
+      {/* ─── мой герой ─── */}
+      <div className="panel clip-hud-sm p-4">
+        <div className="profile-section-title">Мой герой</div>
+        {myCharacter ? (
+          <div className="profile-hero-card">
+            {myCharacter.imageUrl && (
+              <img src={optimizedSrc(myCharacter.imageUrl, 110)} alt={myCharacter.name} className="profile-hero-art" />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="font-medieval text-xl glow-amber">
+                {myCharacter.sigil} {myCharacter.name}
               </div>
-              <button
-                onClick={() => {
-                  sfx.select();
-                  setMyDossierOpen(true);
-                }}
-                onMouseEnter={() => sfx.hover()}
-                className="btn-crt clip-hud-sm px-4 py-2 text-xs shrink-0 ml-auto"
+              <div className="text-sm text-dim">
+                {myCharacter.title} · {myCharacter.race}
+              </div>
+              <div
+                className="text-xs mt-1"
                 style={{
-                  borderColor: "var(--amber-dim)",
-                  color: "var(--amber)",
-                  background: "rgba(var(--amber-rgb), 0.08)",
+                  color:
+                    myCharacter.status === "DEAD"
+                      ? "var(--red)"
+                      : myCharacter.status === "MISSING"
+                        ? "var(--amber)"
+                        : "var(--green)",
                 }}
               >
-                ✎ ОТКРЫТЬ ДОСЬЕ
-              </button>
+                {myCharacter.status === "DEAD" ? "💀 Пал" : myCharacter.status === "MISSING" ? "❓ Пропал без вести" : "✓ Жив"}
+              </div>
+              <div className="text-xs text-dim italic mt-1">Это ваше досье: в него можно вписывать свою историю.</div>
             </div>
-          ) : (
-            <div className="text-[11px] text-dim italic">
-              {"// привязка персонажа не установлена — обратитесь к Созидателю //"}
-            </div>
-          )}
-          {konamiUnlocked && (
-            <div className="mt-2 chip chip-violet text-[10px]">
-              ⟁ KONAMI-СЕКРЕТ ОТКРЫТ
-            </div>
-          )}
-        </div>
-
-        {/* ── зона обнуления: сброс прогресса до нуля ── */}
-        <div className="mt-4 pt-4 border-t border-[var(--line)] flex items-center gap-3 flex-wrap">
-          <div className="flex-1 min-w-[220px]">
-            <div
-              className="text-[10px] tracking-widest"
-              style={{ color: "var(--red)" }}
+            <button
+              onClick={() => {
+                sfx.select();
+                setMyDossierOpen(true);
+              }}
+              onMouseEnter={() => sfx.hover()}
+              className="btn-crt btn-amber clip-hud-sm px-4 py-2 text-xs shrink-0"
             >
-              {"// ОБНУЛЕНИЕ_ПРОГРЕССА //"}
-            </div>
-            <div className="text-[10px] text-dim italic">
-              стереть достижения, осколки, снятые печати и разгадки этого
-              мира — без возврата
-            </div>
+              ✎ Открыть досье
+            </button>
           </div>
-          {confirmReset ? (
-            <button
-              onClick={doReset}
-              disabled={resetting}
-              className="btn-crt btn-red clip-hud-sm px-4 py-2 text-xs shrink-0 disabled:opacity-40 disabled:cursor-default animate-pulse"
-              aria-label="Подтвердить сброс прогресса"
-            >
-              {resetting ? "▸ ОБНУЛЕНИЕ…" : "☢ ПОДТВЕРДИТЬ СБРОС"}
-            </button>
-          ) : (
-            <button
-              onClick={armReset}
-              className="btn-crt clip-hud-sm px-4 py-2 text-xs shrink-0"
-              style={{ borderColor: "var(--red-dim)", color: "var(--red)" }}
-              aria-label="Сбросить прогресс до нуля"
-            >
-              ☢ СБРОСИТЬ ПРОГРЕСС
-            </button>
-          )}
-        </div>
+        ) : (
+          <div className="text-sm text-dim italic">
+            Герой ещё не привязан к вашему стражу — попросите Созидателя.
+          </div>
+        )}
       </div>
 
-      {/* ─── достижения: полный реестр (переехал из отдельной вкладки) ─── */}
-      <div className="panel clip-hud-sm p-3">
-        <div className="flex items-center gap-2 flex-wrap mb-3">
-          <div className="text-[10px] text-dim tracking-widest">
-            {"// РЕЕСТР_ДОСТИЖЕНИЙ //"}
-          </div>
-          <span className="text-[10px] text-dim italic">
-            {"// вкладка переехала в досье стража //"}
+      {/* ─── достижения ─── */}
+      <div className="panel clip-hud-sm p-4">
+        <div className="flex items-center gap-3 flex-wrap mb-2">
+          <div className="profile-section-title mb-0">Достижения</div>
+          <span className="text-sm text-dim">
+            {achOpened} из {achList.length || "…"}
           </span>
           <span className="flex-1" />
-          <span className="chip chip-warn text-[10px]">
-            ОТКРЫТО: {achievements.length} / {achList.length || "…"}
-          </span>
+          <div className="profile-tabs" role="tablist" aria-label="Какие достижения показать">
+            {(
+              [
+                ["ALL", "Все"],
+                ["OPEN", "Открытые"],
+                ["LOCKED", "Сокрытые"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={achFilter === id}
+                data-active={achFilter === id}
+                onClick={() => {
+                  setAchFilter(id);
+                  sfx.hover();
+                }}
+                className="btn-crt clip-hud-sm px-3 py-1 text-[11px]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 content-start">
-          {achList.map((a) => {
+        <div className="profile-bar mb-4">
+          <span style={{ width: `${achList.length ? Math.round((achOpened / achList.length) * 100) : 0}%` }} />
+        </div>
+        <div className="profile-ach-grid">
+          {achShown.map((a) => {
             const on = achievements.includes(a.code);
             return (
-              <div
-                key={a.id}
-                className={`panel-inset brackets p-3 flex gap-3 items-start transition-all ${
-                  on ? "" : "opacity-60 grayscale"
-                }`}
-              >
-                <Sigil glyph={a.sigil} size={44} spin={on} corrupted={!on} />
+              <div key={a.id} className={`profile-ach panel-inset ${on ? "is-open" : "is-locked"}`}>
+                <Sigil glyph={on ? a.sigil : "🔒"} size={40} spin={on} corrupted={false} />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[10px] text-dim tracking-wider">
-                    {a.code}
+                  <div className={`font-medieval text-[15px] leading-tight ${on ? "glow-amber" : "text-dim"}`}>
+                    {on ? a.name : "Сокрытое достижение"}
                   </div>
-                  <div
-                    className={`font-medieval text-sm leading-tight ${
-                      on ? "glow-amber" : "text-dim"
-                    }`}
-                  >
-                    {on ? a.name : "// сокрыто //"}
-                  </div>
-                  {/* описание видно ТОЛЬКО после выполнения */}
-                  {on && a.description ? (
-                    <p className="text-[11px] text-dim mt-1 leading-relaxed">
-                      {a.description}
-                    </p>
-                  ) : null}
-                  {!on && (
-                    <p className="text-[11px] text-dim mt-1 italic leading-relaxed">
-                      {"// описание сокрыто до выполнения //"}
-                    </p>
-                  )}
-                  {/* намёк для DESTROYER даже когда закрыт */}
+                  <p className="text-xs text-dim mt-1 leading-relaxed">
+                    {on ? a.description : "Откроется, когда вы его заслужите."}
+                  </p>
                   {!on && a.code === "DESTROYER" && (
-                    <div className="mt-1.5 panel-inset p-1.5 border-l-2 border-[var(--cyan)]">
-                      <div className="text-[9px] glow-cyan tracking-widest mb-0.5">
-                        ⟁ НАМЕК
-                      </div>
-                      <div className="text-[10px] italic text-[var(--text)]">
-                        Вспомни прошлое
-                      </div>
+                    <div className="profile-note" style={{ borderColor: "var(--cyan)" }}>
+                      <b className="glow-cyan">Намёк:</b> вспомни прошлое
                     </div>
                   )}
-                  {/* тайный фрагмент — после выполнения */}
                   {on && a.secretFragment && (
-                    <div className="mt-1.5 panel-inset p-1.5 border-l-2 border-[var(--violet)]">
-                      <div className="text-[9px] glow-violet tracking-widest mb-0.5">
-                        ⟁ ПОДСКАЗКА
-                      </div>
-                      <div className="text-[10px] italic text-[var(--text)]">
-                        {a.secretFragment}
-                      </div>
+                    <div className="profile-note" style={{ borderColor: "var(--violet)" }}>
+                      <b className="glow-violet">Подсказка:</b> {a.secretFragment}
                     </div>
                   )}
-                  <div className="mt-1.5">
-                    {on ? (
-                      <span className="chip chip-warn text-[9px]">✓ ОТКРЫТО</span>
-                    ) : (
-                      <span className="chip text-[9px]">🔒 ЗАКРЫТО</span>
-                    )}
-                  </div>
                 </div>
               </div>
             );
           })}
+          {achList.length > 0 && achShown.length === 0 && (
+            <div className="text-sm text-dim italic">
+              {achFilter === "OPEN" ? "Пока ни одного — архив ждёт ваших шагов." : "Все достижения открыты!"}
+            </div>
+          )}
         </div>
       </div>
 
       {/* ─── стражи архива (все + онлайн) ─── */}
       <div className="panel clip-hud-sm p-3">
         <div className="flex items-center gap-2 flex-wrap mb-3">
-          <div className="text-[10px] text-dim tracking-widest">
-            {"// СТРАЖИ_АРХИВА //"}
-          </div>
+          <div className="profile-section-title mb-0">Стражи архива</div>
           <span className="flex-1" />
           {presenceEnabled ? (
             <span className="chip chip-ok text-[10px]">
@@ -701,7 +585,7 @@ export function ProfileSection({ system }: { system: GameSystem }) {
         )}
 
         {sortedUsers && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-96 overflow-y-auto crt-scroll pr-1">
+          <div className="profile-guards">
             {sortedUsers.map((u) => {
               const pres = onlineByLogin.get(u.login);
               const isOnline = !!pres;
@@ -840,6 +724,34 @@ export function ProfileSection({ system }: { system: GameSystem }) {
           system={system}
         />
       )}
+
+      {/* ─── обнуление прогресса: свёрнуто, чтобы не нажать случайно ─── */}
+      <details className="profile-danger panel clip-hud-sm">
+        <summary>Обнулить прогресс в этом мире</summary>
+        <div className="flex items-center gap-3 flex-wrap mt-3">
+          <div className="flex-1 min-w-[220px] text-sm text-dim">
+            Сотрёт достижения, осколки, снятые печати и разгадки этого мира. Вернуть их будет нельзя.
+          </div>
+          {confirmReset ? (
+            <button
+              onClick={doReset}
+              disabled={resetting}
+              className="btn-crt btn-red clip-hud-sm px-4 py-2 text-xs shrink-0 disabled:opacity-40 disabled:cursor-default animate-pulse"
+              aria-label="Подтвердить сброс прогресса"
+            >
+              {resetting ? "▸ Обнуление…" : "☢ Да, стереть всё"}
+            </button>
+          ) : (
+            <button
+              onClick={armReset}
+              className="btn-crt btn-red clip-hud-sm px-4 py-2 text-xs shrink-0"
+              aria-label="Сбросить прогресс до нуля"
+            >
+              ☢ Сбросить прогресс
+            </button>
+          )}
+        </div>
+      </details>
 
       {/* модалка чужого профиля (только админ) */}
       {viewUser && isAdmin && (

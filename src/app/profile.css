@@ -1,0 +1,212 @@
+/* ═══ Профиль стража ═══════════════════════════════════════════════════════
+   Вёрстка общая для обоих миров: цвета берутся из переменных темы. */
+.profile-hero {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  flex-wrap: wrap;
+}
+.profile-portrait {
+  width: 120px;
+  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line-bright);
+  background: var(--bg-deep);
+}
+.profile-portrait.is-admin {
+  border-color: var(--amber-dim);
+  box-shadow: 0 0 24px rgba(var(--amber-rgb), 0.18);
+}
+.profile-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-kicker {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.profile-name {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.1;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.profile-meta b {
+  color: var(--text);
+  font-weight: 600;
+}
+.profile-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+}
+.profile-path {
+  margin-top: 14px;
+  max-width: 460px;
+}
+.profile-path-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.profile-path-head b {
+  color: var(--green);
+}
+.profile-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(var(--green-rgb), 0.12);
+  overflow: hidden;
+}
+.profile-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+  transition: width 0.6s ease;
+}
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.stat-tile {
+  padding: 12px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.stat-tile-value {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+.stat-tile-label {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.profile-section-title {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.profile-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.profile-hero-art {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid var(--line-bright);
+  flex-shrink: 0;
+}
+.profile-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.profile-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+}
+.profile-ach {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  min-width: 0;
+}
+.profile-ach.is-locked {
+  opacity: 0.55;
+}
+.profile-note {
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-left: 2px solid;
+  font-size: 12px;
+  font-style: italic;
+}
+.profile-guards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.profile-danger {
+  padding: 12px 16px;
+  border-color: var(--red-dim) !important;
+}
+.profile-danger summary {
+  cursor: pointer;
+  color: var(--red);
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .profile-hero {
+    padding: 16px;
+  }
+  .profile-portrait {
+    width: 88px;
+  }
+}
+
+/* дорожка шкалы отношений (общая для карточек и досье) */
+.friend-track {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--line);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .friend-track {
+  background: rgba(120, 85, 40, 0.14);
+}
+/* на пергаменте яркие цвета шкалы приглушаем до чернильных */
+html[data-world="dnd"] :is(.book-page, .dossier-book) .friend-track > div {
+  filter: saturate(0.75) brightness(0.8);
+  box-shadow: none !important;
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .friend-value {
+  color: var(--ink) !important;
+  font-family: var(--ff-body);
+  font-weight: 700;
+}
+
+/* в Хронике (D&D) подписи — обычным регистром, как в книге */
+html[data-world="dnd"] .stat-tile-label,
+html[data-world="dnd"] .profile-section-title,
+html[data-world="dnd"] .profile-kicker {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+html[data-world="dnd"] .profile-section-title {
+  font-family: var(--ff-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--amber);
+}

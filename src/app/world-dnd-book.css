@@ -1,0 +1,215 @@
+/* ============================================================================
+   ХРОНИКА ЭЛАРИИ — КНИГА
+   ----------------------------------------------------------------------------
+   Читаемая часть мира D&D — пергаментные страницы с тёмными чернилами:
+     .book-page     — основная область (главы, профиль; кроме Мастерской)
+     .dossier-book  — окно досье: разворот, слева текст, справа иллюстрация
+   Вокруг остаётся ночной фиолетово-золотой переплёт (world-dnd.css).
+   Палитра внутри страниц переопределена переменными, поэтому компоненты
+   перекрашиваются сами.
+   ========================================================================== */
+
+html[data-world="dnd"] .book-page,
+html[data-world="dnd"] .dossier-book {
+  --paper: #f3e8d0;
+  --paper-2: #ece0c4;
+  --ink: #2b1e3a;
+
+  --text: #2b1e3a;
+  --text-dim: #6c5a78;
+  --text-dead: #4c3e5e;
+  --panel: rgba(255, 251, 240, 0.5);
+  --panel-2: #eee2c7;
+  --bg-deep: #e9dcbe;
+  --line: rgba(120, 85, 40, 0.22);
+  --line-bright: rgba(120, 85, 40, 0.4);
+
+  /* чернила: фиолет, старое золото, синь, киноварь */
+  --green: #5b2e9a;
+  --green-rgb: 91, 46, 154;
+  --green-dim: #9277c4;
+  --green-deep: rgba(91, 46, 154, 0.08);
+  --amber: #8a5a12;
+  --amber-rgb: 138, 90, 18;
+  --amber-dim: #b48d50;
+  --violet: #6b3cb0;
+  --violet-rgb: 107, 60, 176;
+  --violet-dim: #a088d6;
+  --cyan: #2f5f8a;
+  --cyan-rgb: 47, 95, 138;
+  --red: #a3203f;
+  --red-dim: #c86b82;
+  --world-dnd: #8a5a12;
+
+  color: var(--ink);
+}
+
+/* ── Страница ───────────────────────────────────────────────────────────── */
+html[data-world="dnd"] main.book-page {
+  background:
+    radial-gradient(130% 100% at 50% 40%, transparent 60%, rgba(120, 80, 30, 0.22) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+  border: none;
+  border-radius: 4px 12px 12px 4px;
+  /* корешок слева и стопка страниц справа-снизу */
+  box-shadow:
+    inset 22px 0 26px -20px rgba(70, 40, 15, 0.45),
+    1px 1px 0 #d8c79f,
+    3px 3px 0 #efe3c8,
+    4px 4px 0 #d3c197,
+    6px 6px 0 #ebdfc3,
+    7px 7px 0 #cdb98c,
+    0 20px 50px rgba(0, 0, 0, 0.55);
+  padding-left: clamp(20px, 3vw, 44px);
+  padding-right: clamp(16px, 3vw, 40px);
+  scrollbar-color: rgba(120, 85, 40, 0.35) transparent;
+}
+html[data-world="dnd"] .book-page .crt-scroll::-webkit-scrollbar-thumb,
+html[data-world="dnd"] main.book-page::-webkit-scrollbar-thumb {
+  background: rgba(120, 85, 40, 0.35);
+}
+
+/* свечение не нужно на бумаге — чернила не светятся */
+html[data-world="dnd"] :is(.book-page, .dossier-book)
+  :is(.glow-green, .glow-green-strong, .glow-amber, .glow-cyan, .glow-violet, .glow-red) {
+  text-shadow: none;
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .glow-green-strong {
+  color: var(--green);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) h2.font-medieval,
+html[data-world="dnd"] :is(.book-page, .dossier-book) h3.font-medieval {
+  color: var(--ink);
+}
+
+/* ── Записи на странице: не «окна», а статьи книги ──────────────────────── */
+html[data-world="dnd"] :is(.book-page, .dossier-book) .panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 3px 10px rgba(90, 60, 25, 0.08);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .panel-inset {
+  background: rgba(120, 85, 40, 0.06);
+  border-color: var(--line);
+  box-shadow: none;
+}
+html[data-world="dnd"] .book-page article[data-record-id]:hover {
+  box-shadow: 0 10px 26px rgba(90, 60, 25, 0.18), 0 0 0 1px rgba(138, 90, 18, 0.35);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .brackets::before,
+html[data-world="dnd"] :is(.book-page, .dossier-book) .brackets::after {
+  border-color: rgba(138, 90, 18, 0.55);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .chip {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: var(--line-bright);
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .btn-crt {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: var(--line-bright);
+  color: var(--ink);
+  box-shadow: none;
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) .btn-crt:hover,
+html[data-world="dnd"] :is(.book-page, .dossier-book) .btn-crt[data-active="true"] {
+  background: rgba(91, 46, 154, 0.09);
+  border-color: rgba(91, 46, 154, 0.45);
+  color: var(--green);
+  box-shadow: none;
+  text-shadow: none;
+}
+html[data-world="dnd"] :is(.book-page, .dossier-book) :is(input, textarea, select) {
+  background: rgba(255, 255, 255, 0.6) !important;
+  color: var(--ink) !important;
+}
+
+/* «цветные» досье (цвет из Мастерской, Кали, Отражение): фон у них задан
+   в коде тёмным — на странице это пергамент с оттенком цвета досье */
+html[data-world="dnd"] .book-page .card-themed,
+html[data-world="dnd"] .dossier-book.themed-modal {
+  background: color-mix(in srgb, var(--acc, #8a5a12) 8%, var(--paper)) !important;
+}
+html[data-world="dnd"] .dossier-book.themed-modal .dossier-head,
+html[data-world="dnd"] .dossier-book.themed-modal .dossier-page {
+  background: transparent !important;
+}
+
+/* вступление к главе — заставка страницы */
+html[data-world="dnd"] .book-page .chapter-narration {
+  color: var(--ink);
+}
+html[data-world="dnd"] .book-page .chapter-mark,
+html[data-world="dnd"] .book-page .chapter-ornament {
+  color: var(--amber);
+}
+html[data-world="dnd"] .book-page .chapter-rule {
+  background: linear-gradient(90deg, transparent, rgba(138, 90, 18, 0.6), transparent);
+}
+
+/* ── Иллюстрации: натуральные цвета, золочёная рамка ────────────────────── */
+html[data-world="dnd"] .holo-fx {
+  display: none;
+}
+html[data-world="dnd"] .holo-img {
+  filter: none !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+html[data-world="dnd"] .holo-frame[data-status="DEAD"] .holo-img {
+  /* павшие — как выцветшая гравюра */
+  filter: grayscale(0.85) sepia(0.25) contrast(1.05) !important;
+}
+html[data-world="dnd"] .holo-frame {
+  border-radius: 3px;
+  border: 1px solid #b48d50;
+  box-shadow:
+    0 0 0 3px #f6ecd6,
+    0 0 0 4px #b48d50,
+    0 6px 16px rgba(60, 40, 20, 0.35);
+  background: #e9dcbe;
+}
+
+/* ── Окно досье — разворот книги ────────────────────────────────────────── */
+html[data-world="dnd"] .dossier-book {
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
+  border: 1px solid #b48d50;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 6px #2a1d44,
+    0 0 0 7px #b48d50,
+    0 30px 80px rgba(0, 0, 0, 0.7) !important;
+}
+html[data-world="dnd"] .dossier-book .dossier-head {
+  background: transparent;
+  border-bottom: 1px solid var(--line-bright);
+  font-family: var(--ff-display);
+}
+html[data-world="dnd"] .dossier-book .dossier-page-left {
+  border-color: transparent !important;
+  /* тень корешка у правого края левой страницы */
+  box-shadow: inset -26px 0 30px -26px rgba(70, 40, 15, 0.5);
+}
+html[data-world="dnd"] .dossier-book .dossier-page-right {
+  background: transparent;
+  box-shadow: inset 26px 0 30px -26px rgba(70, 40, 15, 0.5);
+  align-items: center;
+}
+html[data-world="dnd"] .dossier-book .dossier-page-right > .flex-1 {
+  padding: 8px;
+}
+.dossier-caption {
+  margin-top: 14px;
+  text-align: center;
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--text-dim);
+}
+@media (max-width: 767px) {
+  html[data-world="dnd"] .dossier-book .dossier-page-left,
+  html[data-world="dnd"] .dossier-book .dossier-page-right {
+    box-shadow: none;
+  }
+}

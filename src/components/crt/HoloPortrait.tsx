@@ -64,31 +64,32 @@ export function HoloPortrait({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center overflow-hidden ${full ? "w-full h-full" : ""}`}
+      className={`holo-frame relative inline-flex items-center justify-center overflow-hidden ${full ? "w-full h-full" : ""}`}
+      data-status={status}
       style={containerStyle}
       aria-label="Голографический портрет"
     >
       {/* corner brackets — крупнее в full режиме */}
       <span
-        className={`absolute top-0 left-0 border-t-2 border-l-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
+        className={`holo-fx absolute top-0 left-0 border-t-2 border-l-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
         style={{ borderColor: accentColor }}
       />
       <span
-        className={`absolute top-0 right-0 border-t-2 border-r-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
+        className={`holo-fx absolute top-0 right-0 border-t-2 border-r-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
         style={{ borderColor: accentColor }}
       />
       <span
-        className={`absolute bottom-0 left-0 border-b-2 border-l-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
+        className={`holo-fx absolute bottom-0 left-0 border-b-2 border-l-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
         style={{ borderColor: accentColor }}
       />
       <span
-        className={`absolute bottom-0 right-0 border-b-2 border-r-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
+        className={`holo-fx absolute bottom-0 right-0 border-b-2 border-r-2 z-20 ${full ? "w-4 h-4" : "w-2.5 h-2.5"}`}
         style={{ borderColor: accentColor }}
       />
 
       {/* hologram grid overlay */}
       <div
-        className="absolute inset-0 z-15 pointer-events-none"
+        className="holo-fx absolute inset-0 z-15 pointer-events-none"
         style={{
           backgroundImage: `linear-gradient(${accentColor}22 1px, transparent 1px), linear-gradient(90deg, ${accentColor}22 1px, transparent 1px)`,
           backgroundSize: full ? "20px 20px" : "10px 10px",
@@ -102,7 +103,7 @@ export function HoloPortrait({
         alt="Портрет"
         loading="lazy"
         decoding="async"
-        className="relative z-10 object-cover"
+        className="holo-img relative z-10 object-cover"
         style={imgStyle}
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = "none";
@@ -124,7 +125,7 @@ export function HoloPortrait({
 
       {/* scan line — двигается сверху вниз */}
       <span
-        className="holo-scan absolute left-0 right-0 z-20"
+        className="holo-fx holo-scan absolute left-0 right-0 z-20"
         style={{
           height: "2px",
           background: `linear-gradient(90deg, transparent, ${accentColor}88, transparent)`,
@@ -134,7 +135,7 @@ export function HoloPortrait({
 
       {/* glow border */}
       <div
-        className="absolute inset-0 pointer-events-none z-15"
+        className="holo-fx absolute inset-0 pointer-events-none z-15"
         style={{
           boxShadow: `inset 0 0 ${full ? "40px" : "15px"} ${accentColor}33`,
         }}

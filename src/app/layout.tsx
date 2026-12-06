@@ -12,7 +12,9 @@ import {
   Alegreya_SC,
 } from "next/font/google";
 import "./globals.css";
+import "./profile.css";
 import "./world-dnd.css";
+import "./world-dnd-book.css";
 import { Toaster } from "@/components/ui/toaster";
 
 // цвет панели браузера на телефонах — в тон CRT-фону

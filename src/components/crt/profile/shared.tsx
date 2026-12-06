@@ -83,11 +83,11 @@ export function Stat({
         ? "glow-violet"
         : "glow-green";
   return (
-    <div className="panel-inset p-2 text-center">
-      <div className={`font-vt323 text-2xl ${cls}`} style={valueColor ? { color: valueColor } : undefined}>
+    <div className="stat-tile panel-inset">
+      <div className={`stat-tile-value font-vt323 ${cls}`} style={valueColor ? { color: valueColor } : undefined}>
         {value}
       </div>
-      <div className="text-[9px] text-dim tracking-widest mt-0.5">{label}</div>
+      <div className="stat-tile-label">{label}</div>
       {bar && (
         <div
           className="stat-mini-bar mt-1.5"

@@ -35,6 +35,7 @@ import {
 import { FactionsSection } from "@/components/sections/FactionsSection";
 import { ProfileSection } from "@/components/crt/ProfileSection";
 import { AdminSection } from "@/components/crt/AdminSection";
+import { TaleText } from "@/components/crt/TaleText";
 
 // Глава «Хроники» → настроение музыки (см. MOODS в audio.ts)
 const SECTION_MOOD: Record<string, MusicMood> = {
@@ -223,6 +224,7 @@ export default function Home() {
   return (
     <div className="h-dvh flex flex-col gap-2 p-2 max-w-[1400px] mx-auto overflow-hidden">
       <CRTOverlays />
+      <TaleText />
 
       <GazeController />
       <GazeWhispers />
@@ -253,7 +255,7 @@ export default function Home() {
 
           <div className="flex-1 flex flex-col md:flex-row gap-2 min-h-0">
             <Sidebar />
-            <main className="flex-1 min-w-0 panel clip-hud p-3 sm:p-4 overflow-y-auto crt-scroll fade-in relative">
+            <main className={`flex-1 min-w-0 panel clip-hud p-3 sm:p-4 overflow-y-auto crt-scroll fade-in relative ${section === "admin" ? "" : "book-page"}`}>
               <div key={section} className="section-enter relative">
                 <Viewport system={system} />
               </div>

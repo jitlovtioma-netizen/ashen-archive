@@ -137,11 +137,11 @@ export function AdminPanel({
         <div className="text-[10px] text-dim italic mb-2">
           {"// выберите стража и его персонажа из мира " + (system === "DND" ? "Эларии" : "Голариона") + " //"}
         </div>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
           <select
             value={bindLogin}
             onChange={(e) => setBindLogin(e.target.value)}
-            className="flex-1 bg-[var(--bg-deep)] text-xs text-[var(--text)] p-2 outline-none border border-[var(--line)] focus:border-[var(--amber-dim)] cursor-pointer"
+            className="flex-1 min-w-0 sm:min-w-[160px] bg-[var(--bg-deep)] text-xs text-[var(--text)] p-2 outline-none border border-[var(--line)] focus:border-[var(--amber-dim)] cursor-pointer"
             aria-label="Выбор стража"
           >
             <option value="">— страж —</option>
@@ -156,7 +156,7 @@ export function AdminPanel({
           <select
             value={bindChar}
             onChange={(e) => setBindChar(e.target.value)}
-            className="flex-[2] bg-[var(--bg-deep)] text-xs text-[var(--text)] p-2 outline-none border border-[var(--line)] focus:border-[var(--amber-dim)] cursor-pointer"
+            className="flex-[2] min-w-0 sm:min-w-[200px] bg-[var(--bg-deep)] text-xs text-[var(--text)] p-2 outline-none border border-[var(--line)] focus:border-[var(--amber-dim)] cursor-pointer"
             aria-label="Выбор персонажа"
           >
             <option value="">— без привязки —</option>
