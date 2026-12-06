@@ -29,6 +29,15 @@
 
 import { db } from '../src/lib/db'
 import { KALI_CATEGORY, KALI_DESCRIPTION, KALI_FRIENDSHIP, KALI_IMAGE, KALI_STATUS } from './kali'
+import {
+  GILA,
+  GILA_IMAGE,
+  MERIKA_ADDITION,
+  MERIKA_CATEGORY,
+  MERIKA_IMAGE,
+  MOON_GUARDIAN,
+  MOON_GUARDIAN_IMAGE,
+} from './chronicle-update'
 import { randomBytes, scryptSync } from 'node:crypto'
 
 /** Тот же формат, что и src/lib/auth.ts: scrypt$<salt>$<hash> */
@@ -1021,6 +1030,7 @@ async function main() {
         mapY: 100,
         imageUrl: img('heroes/mira.png'),
         kind: 'HERO',
+        status: 'DEAD',
       },
       {
         name: 'Адам де Люмен',
@@ -1050,6 +1060,7 @@ async function main() {
         mapY: 200,
         imageUrl: img('heroes/lindemir.png'),
         kind: 'HERO',
+        status: 'DEAD',
       },
       {
         name: 'Ева',
@@ -1097,6 +1108,7 @@ async function main() {
         isCorrupted: false,
         imageUrl: img('heroes/diana.png'),
         kind: 'HERO',
+        status: 'DEAD',
       },
       // ─── Каэль Валькрейн (PF2E) — Ведьмак · Охотник на Демонов ───
       {
@@ -1584,6 +1596,9 @@ async function main() {
         folder: 'SECONDARY_HEROES',
         sortOrder: 98,
       },
+      // ─── Лунный страж и Гила (DND) — тексты в chronicle-update.ts ───
+      { ...MOON_GUARDIAN, imageUrl: img(MOON_GUARDIAN_IMAGE) },
+      { ...GILA, imageUrl: img(GILA_IMAGE) },
       // ─── Тей-Мегьдос (DND) — Высший Чин Вано ───
       {
         title: 'Тей-Мегьдос',
@@ -2301,16 +2316,17 @@ async function main() {
       // ─── Мерика (PF2E) — девочка-вампир, жрица Нефиса ───
       {
         title: 'Мерика',
-        category: 'Вампир · Жрица Нефиса',
+        category: MERIKA_CATEGORY,
         system: 'PF2E',
         description:
-          '▓▒░ Мерика ░▒▓ — девочка-вампир, жрица бога Нефиса. В детстве она открыла глаза и увидела трупы своих родителей, а рядом — амулет Нефиса, который она посчитала за божественный дар и спасение. После этого она скиталась по миру в поисках знаний о магии, в чём приуспела — её магическая сила растёт с каждым годом, и Нефис, кажется, действительно хранит её под своим крылом.\n\nСейчас она встретила Диану, и видит в ней человека, которому можно доверять, и которого она считает за мать — ибо Диана не испугалась вампирской сущности Мерике и приняла её, как принимают дитя. Нефис примет каждого под своё крыло, говорила Мерика, и, возможно, именно поэтому Диана увидела в ней не монстра, а ребёнка, что нуждается в защите.',
+          '▓▒░ Мерика ░▒▓ — девочка-вампир, жрица бога Нефиса. В детстве она открыла глаза и увидела трупы своих родителей, а рядом — амулет Нефиса, который она посчитала за божественный дар и спасение. После этого она скиталась по миру в поисках знаний о магии, в чём приуспела — её магическая сила растёт с каждым годом, и Нефис, кажется, действительно хранит её под своим крылом.\n\nСейчас она встретила Диану, и видит в ней человека, которому можно доверять, и которого она считает за мать — ибо Диана не испугалась вампирской сущности Мерике и приняла её, как принимают дитя. Нефис примет каждого под своё крыло, говорила Мерика, и, возможно, именно поэтому Диана увидела в ней не монстра, а ребёнка, что нуждается в защите.' +
+          MERIKA_ADDITION,
         sigil: '🦇',
         mapX: 540,
         mapY: 430,
         friendship: 8,
         shardWord: 'кровь',
-        imageUrl: img('heroes/merika_pf2e.png'),
+        imageUrl: img(MERIKA_IMAGE),
         folder: 'SECONDARY_HEROES',
         sortOrder: 6,
       },

@@ -63,7 +63,8 @@ export function setSessionCookie(res: NextResponse, login: string): void {
   res.cookies.set(SESSION_COOKIE, makeToken(login), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    // COOKIE_SECURE=false — только для временной работы по http (без домена)
+    secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== 'false',
     path: '/',
     maxAge: SESSION_TTL_S,
   })

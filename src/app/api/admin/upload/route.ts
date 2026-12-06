@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { requireAdmin } from '@/lib/auth'
+import { mediaDir } from '@/lib/media'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,19 @@ export async function POST(request: NextRequest) {
 
   const name = `${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`
   const bytes = Buffer.from(await file.arrayBuffer())
+
+  // свой сервер: папка медиа вне сборки, раздаётся по /media/…
+  const media = mediaDir()
+  if (media) {
+    try {
+      await mkdir(path.join(media, 'uploads'), { recursive: true })
+      await writeFile(path.join(media, 'uploads', name), bytes)
+      return NextResponse.json({ ok: true, url: `/media/uploads/${name}` })
+    } catch (e) {
+      console.error('[api/admin/upload] media error:', e)
+      return fail('FS_ERROR', 500)
+    }
+  }
 
   const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY

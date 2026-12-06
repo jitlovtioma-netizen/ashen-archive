@@ -33,7 +33,16 @@ bun run dev               # http://localhost:3000
 > ⚠ Если в `.env` боевая база Supabase, локальный сайт работает с живыми
 > данными игроков.
 
-## Деплой (git → Vercel, база в Supabase)
+## Деплой
+
+**Основной вариант — свой сервер** (https://archive.akella-ttrpg.space):
+SQLite-база и картинки лежат на сервере, обновление — `~/ashen/bin/ashen-update`
+после пуша в `main`. Всё про сервер — в [deploy/server/README.md](deploy/server/README.md).
+
+Переменные свои для сервера: `DATABASE_URL` (`file:…`), `MEDIA_DIR` (папка для
+картинок из Мастерской), `SESSION_SECRET`.
+
+### Vercel + Supabase (прежний вариант)
 
 Пуш в `main` → Vercel собирает и выкатывает сайт.
 

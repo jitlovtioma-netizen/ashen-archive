@@ -73,3 +73,6 @@ prisma/*.db
 .zscripts/
 *.pid
 public/uploads/
+
+# копии записей перед правками базы
+backups/
